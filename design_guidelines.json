@@ -1,0 +1,124 @@
+{
+  "brand_identity": {
+    "name": "Weed Wizard",
+    "mission": "To be the ultimate guide for the Dutch Wietexperiment in Groningen, blending magical discovery with expert cannabis knowledge.",
+    "tone": {
+      "primary": "Mystical & Premium",
+      "secondary": "Informative & Accessible",
+      "adjectives": ["Magical", "Premium", "Dark", "Gold", "Clean", "Expert"]
+    },
+    "audience": "Cannabis enthusiasts in Groningen, medical users, and curious locals looking for reliable strain info."
+  },
+  "visual_language": {
+    "theme_mode": "dark",
+    "color_palette": {
+      "primary": {
+        "name": "Wizard Gold",
+        "hex": "#FFD700",
+        "tailwind_class": "bg-yellow-400 text-black",
+        "usage": "Primary CTAs, Active States, Highlights"
+      },
+      "secondary": {
+        "name": "Deep Obsidian",
+        "hex": "#0A0A0A",
+        "tailwind_class": "bg-neutral-950",
+        "usage": "Main Background"
+      },
+      "surface": {
+        "name": "Magical Glass",
+        "hex": "#171717",
+        "tailwind_class": "bg-neutral-900/50 backdrop-blur-md border border-white/10",
+        "usage": "Cards, Modals, Panels"
+      },
+      "accent": {
+        "name": "Mystic Amber",
+        "hex": "#F59E0B",
+        "tailwind_class": "text-amber-500",
+        "usage": "Icons, Sub-highlights, Ratings"
+      },
+      "text": {
+        "primary": "#FFFFFF",
+        "secondary": "#A3A3A3",
+        "muted": "#525252"
+      }
+    },
+    "typography": {
+      "headings": {
+        "family": "Cinzel, serif",
+        "weights": ["700", "900"],
+        "tailwind": "font-serif tracking-tight"
+      },
+      "body": {
+        "family": "Manrope, sans-serif",
+        "weights": ["400", "500", "600"],
+        "tailwind": "font-sans leading-relaxed"
+      }
+    },
+    "visual_enhancers": {
+      "glassmorphism": "backdrop-blur-xl bg-black/40 border border-white/10 shadow-2xl",
+      "glow_effects": "shadow-[0_0_20px_rgba(255,215,0,0.2)]",
+      "borders": "border border-white/5 hover:border-yellow-500/50 transition-colors duration-300",
+      "gradients": "bg-gradient-to-br from-neutral-900 to-black"
+    }
+  },
+  "layout_strategy": {
+    "grid_system": "Bento Grid (mix of 1x1, 2x1, 2x2 cells)",
+    "spacing": "Comfortable (p-6, gap-6) for premium feel",
+    "mobile_first": "Single column stacks on mobile, expanding to complex grids on desktop",
+    "container_width": "max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"
+  },
+  "components": {
+    "buttons": {
+      "primary": "bg-yellow-400 text-black hover:bg-yellow-500 font-bold rounded-full px-8 py-3 shadow-lg hover:shadow-yellow-400/20 transition-all",
+      "secondary": "bg-white/10 text-white hover:bg-white/20 border border-white/10 rounded-full px-6 py-2 backdrop-blur-sm transition-all",
+      "ghost": "text-neutral-400 hover:text-white transition-colors"
+    },
+    "cards": {
+      "strain_card": "group relative overflow-hidden rounded-2xl bg-neutral-900/50 border border-white/10 hover:border-yellow-500/30 transition-all duration-300",
+      "feature_card": "rounded-3xl bg-gradient-to-br from-neutral-900 to-neutral-950 border border-white/5 p-8"
+    },
+    "inputs": {
+      "search_bar": "bg-neutral-900/80 border-white/10 text-white placeholder-neutral-500 rounded-xl focus:ring-yellow-500/50 focus:border-yellow-500/50"
+    }
+  },
+  "assets": {
+    "images": {
+      "hero_bg": "https://images.unsplash.com/photo-1758903846648-835704adffde?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDk1Nzh8MHwxfHNlYXJjaHwxfHxnb2xkZW4lMjBzbW9rZSUyMHRleHR1cmUlMjBhYnN0cmFjdHxlbnwwfHx8fDE3NzI2NTk3OTB8MA&ixlib=rb-4.1.0&q=85",
+      "wizard_avatar": "https://images.unsplash.com/photo-1566222397602-39b07e1bea3f?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NTYxODF8MHwxfHNlYXJjaHw0fHxteXN0aWNhbCUyMGdsb3dpbmclMjBnZW9tZXRyaWMlMjBzaGFwZSUyMGRhcmt8ZW58MHx8fHwxNzcyNjU5Nzk5fDA&ixlib=rb-4.1.0&q=85",
+      "strain_placeholders": [
+        "https://images.unsplash.com/photo-1677080602378-3a35330c098a?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2OTF8MHwxfHNlYXJjaHwzfHxjYW5uYWJpcyUyMGJ1ZCUyMG1hY3JvJTIwZGFyayUyMGJhY2tncm91bmR8ZW58MHx8fHwxNzcyNjU5Nzg5fDA&ixlib=rb-4.1.0&q=85",
+        "https://images.unsplash.com/photo-1760111719985-b7bfeb7c44e2?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1MDV8MHwxfHNlYXJjaHw0fHxncmVlbiUyMGJvdGFuaWNhbCUyMG1hY3JvJTIwZGFyayUyMGJhY2tncm91bmR8ZW58MHx8fHwxNzcyNjU5ODAwfDA&ixlib=rb-4.1.0&q=85",
+        "https://images.unsplash.com/photo-1769525508162-1f79569f9c06?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1MDV8MHwxfHNlYXJjaHwzfHxncmVlbiUyMGJvdGFuaWNhbCUyMG1hY3JvJTIwZGFyayUyMGJhY2tncm91bmR8ZW58MHx8fHwxNzcyNjU5ODAwfDA&ixlib=rb-4.1.0&q=85"
+      ],
+      "hash_placeholders": [
+        "https://images.unsplash.com/photo-1610549144594-153ea3719ef2?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDk1NzZ8MHwxfHNlYXJjaHwyfHxicm93biUyMHNhbmQlMjB0ZXh0dXJlJTIwbWFjcm98ZW58MHx8fHwxNzcyNjU5Nzk5fDA&ixlib=rb-4.1.0&q=85"
+      ]
+    },
+    "icons": {
+      "library": "lucide-react",
+      "preferred": ["Wand2", "Leaf", "Sparkles", "Search", "Menu", "X", "ChevronRight", "Filter", "Star"]
+    }
+  },
+  "instructions_to_main_agent": [
+    "INSTALL FONTS: Add '@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Manrope:wght@300;400;500;600;700&display=swap');' to index.css",
+    "OVERRIDE TAILWIND COLORS: Update tailwind.config.js to use the 'Deep Obsidian' (#0A0A0A) as the default background and 'Wizard Gold' (#FFD700) as primary.",
+    "GLASSMORPHISM: Heavily use the glassmorphism utility classes for the Navigation Bar and Strain Filter panels.",
+    "WIZARD CHAT: Implement the AI Chatbot as a floating 'Orb' that opens a glass-modal. Use the 'wizard_avatar' image for the bot persona.",
+    "STRAIN CATALOG: Use a responsive grid (grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4). Display THC/CBD percentages in small pill badges.",
+    "DETAIL PAGES: Use a massive hero image (blur edges) with the strain name in 'Cinzel' font overlaid.",
+    "ADMIN PANEL: Keep it clean and functional, but maintain the dark theme. Don't revert to white for admin.",
+    "TESTING: Ensure all interactive elements have data-testid attributes (e.g., 'search-input', 'strain-card-0', 'filter-thc')."
+  ],
+  "UNIVERSAL_GUIDELINES_FOR_MAIN_AGENT": [
+    "Dark colors look good when used independently without gradients. DO NOT use dark colors as gradients.",
+    "Don't make generic centered layouts. Create depth through layered design elements with z-index hierarchy.",
+    "Use glass-morphism effects with backdrop filters (12-24px blur).",
+    "You MUST NOT apply universal transition (transition: all). Add transitions for specific properties.",
+    "You MUST NOT center align the app container (.App { text-align: center; }).",
+    "Every interaction needs micro-animations - hover states, transitions.",
+    "Use 2-3x more spacing than feels comfortable.",
+    "Subtle grain textures and noise overlays separate good from extraordinary.",
+    "Use sonner for toasts.",
+    "Components MUST use named exports."
+  ]
+}
