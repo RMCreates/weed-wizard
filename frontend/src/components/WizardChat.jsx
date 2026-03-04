@@ -144,23 +144,36 @@ export const WizardChat = ({ isOpen, onClose }) => {
           {messages.length === 0 ? (
             <div className="h-full flex flex-col items-center justify-center text-center p-6">
               <div className="w-20 h-20 rounded-full bg-yellow-400/10 flex items-center justify-center mb-6 animate-float">
-                <Sparkles className="w-10 h-10 text-yellow-400" />
+                <img 
+                  src="https://customer-assets.emergentagent.com/job_weedwizard-review/artifacts/n6ssgx71__edited%20%282%29.png" 
+                  alt="Weed Wizard"
+                  className="w-16 h-16 object-contain"
+                />
               </div>
               <h3 className="font-cinzel text-xl font-bold text-white mb-2">
-                Greetings, Traveler!
+                Greetings, Fellow Traveler! 🧙‍♂️
               </h3>
-              <p className="text-neutral-400 max-w-sm">
-                I am the Weed Wizard, here to guide you to your perfect strain.
-                Tell me about your mood, desired effects, or preferences!
+              <p className="text-neutral-400 max-w-sm mb-2">
+                I'm the Weed Wizard - your friendly neighborhood cannabis sommelier. 
+                Tell me what vibe you're going for and I'll find your perfect match!
               </p>
-              <div className="mt-6 flex flex-wrap gap-2 justify-center">
-                {["I want to relax", "Something creative", "Help me sleep", "Party vibes"].map(
-                  (suggestion) => (
+              <p className="text-neutral-500 text-sm mb-6">
+                ✨ No sales pitch, just honest guidance ✨
+              </p>
+              <div className="flex flex-wrap gap-2 justify-center">
+                {[
+                  "🌙 Evening relaxation",
+                  "🎨 Creative boost", 
+                  "😴 Help me sleep",
+                  "🎉 Social & chatty",
+                  "🧘 Calm my mind",
+                  "⚡ Energy & focus"
+                ].map((suggestion) => (
                     <button
                       key={suggestion}
                       onClick={() => setInput(suggestion)}
                       className="px-4 py-2 rounded-full bg-white/5 border border-white/10 text-sm text-neutral-300 hover:border-yellow-400/50 hover:text-yellow-400 transition-colors"
-                      data-testid={`suggestion-${suggestion.replace(/\s+/g, '-').toLowerCase()}`}
+                      data-testid={`suggestion-${suggestion.slice(2).replace(/\s+/g, '-').toLowerCase()}`}
                     >
                       {suggestion}
                     </button>
