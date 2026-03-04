@@ -1,10 +1,15 @@
 import { useState, useEffect } from "react";
+import { Navigate } from "react-router-dom";
 import axios from "axios";
 import { toast } from "sonner";
-import { Plus, Pencil, Trash2, X, Leaf, Sparkles, Save, Loader2 } from "lucide-react";
+import { Plus, Pencil, Trash2, X, Leaf, Sparkles, Save, Loader2, ShieldAlert } from "lucide-react";
 import { API } from "@/App";
+import { useAuth } from "@/context/AuthContext";
 
 export const AdminPage = () => {
+  const { user, isAuthenticated, loading: authLoading } = useAuth();
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [checkingAdmin, setCheckingAdmin] = useState(true);
   const [activeTab, setActiveTab] = useState("strains");
   const [strains, setStrains] = useState([]);
   const [hashProducts, setHashProducts] = useState([]);
@@ -14,8 +19,25 @@ export const AdminPage = () => {
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
-    fetchData();
-  }, []);
+    checkAdminStatus();
+  }, [isAuthenticated]);
+
+  useEffect(() => {
+    if (isAdmin) {
+      fetchData();
+    }
+  }, [isAdmin]);
+
+  const checkAdminStatus = async () => {
+    try {
+      const response = await axios.get(`${API}/admin/check`);
+      setIsAdmin(response.data.is_admin);
+    } catch (error) {
+      setIsAdmin(false);
+    } finally {
+      setCheckingAdmin(false);
+    }
+  };
 
   const fetchData = async () => {
     try {
@@ -85,11 +107,44 @@ export const AdminPage = () => {
       }
       setShowModal(false);
     } catch (error) {
-      toast.error("Failed to save item");
+      if (error.response?.status === 403) {
+        toast.error("Admin access required");
+      } else {
+        toast.error("Failed to save item");
+      }
     } finally {
       setSaving(false);
     }
   };
+
+  // Show loading while checking auth
+  if (authLoading || checkingAdmin) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-cream">
+        <Loader2 className="w-8 h-8 text-amber animate-spin" />
+      </div>
+    );
+  }
+
+  // Show access denied if not admin
+  if (!isAdmin) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center bg-cream px-4" data-testid="admin-denied">
+        <div className="glass rounded-2xl p-8 text-center max-w-md">
+          <ShieldAlert className="w-16 h-16 text-amber mx-auto mb-4" />
+          <h2 className="font-cinzel text-2xl font-bold text-deep-olive mb-2">Admin Access Required</h2>
+          <p className="text-deep-olive/60 mb-6">
+            This section is restricted to administrators only. If you believe you should have access, please contact the site owner.
+          </p>
+          {!isAuthenticated && (
+            <p className="text-sm text-deep-olive/50">
+              You need to sign in first to access admin features.
+            </p>
+          )}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen py-8" data-testid="admin-page">

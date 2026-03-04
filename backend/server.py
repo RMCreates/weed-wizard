@@ -68,6 +68,14 @@ async def require_auth(credentials: HTTPAuthorizationCredentials = Depends(secur
         raise HTTPException(status_code=401, detail="Authentication required")
     return user
 
+async def require_admin(credentials: HTTPAuthorizationCredentials = Depends(security)):
+    user = await get_current_user(credentials)
+    if not user:
+        raise HTTPException(status_code=401, detail="Authentication required")
+    if not user.get('is_admin', False):
+        raise HTTPException(status_code=403, detail="Admin access required")
+    return user
+
 # ==================== USER MODELS ====================
 
 class User(BaseModel):
@@ -81,6 +89,7 @@ class User(BaseModel):
     favorite_strains: List[str] = []
     credibility_score: int = 0
     badges: List[str] = []
+    is_admin: bool = False
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 class UserRegister(BaseModel):
@@ -276,7 +285,7 @@ async def get_strain(strain_id: str):
     return strain
 
 @api_router.post("/strains", response_model=Strain)
-async def create_strain(strain_data: StrainCreate):
+async def create_strain(strain_data: StrainCreate, user = Depends(require_admin)):
     strain = Strain(**strain_data.model_dump())
     doc = strain.model_dump()
     doc['created_at'] = doc['created_at'].isoformat()
@@ -285,7 +294,7 @@ async def create_strain(strain_data: StrainCreate):
     return strain
 
 @api_router.put("/strains/{strain_id}", response_model=Strain)
-async def update_strain(strain_id: str, strain_data: StrainCreate):
+async def update_strain(strain_id: str, strain_data: StrainCreate, user = Depends(require_admin)):
     existing = await db.strains.find_one({"id": strain_id}, {"_id": 0})
     if not existing:
         raise HTTPException(status_code=404, detail="Strain not found")
@@ -304,7 +313,7 @@ async def update_strain(strain_id: str, strain_data: StrainCreate):
     return updated
 
 @api_router.delete("/strains/{strain_id}")
-async def delete_strain(strain_id: str):
+async def delete_strain(strain_id: str, user = Depends(require_admin)):
     result = await db.strains.delete_one({"id": strain_id})
     if result.deleted_count == 0:
         raise HTTPException(status_code=404, detail="Strain not found")
@@ -354,7 +363,7 @@ async def get_hash_product(hash_id: str):
     return product
 
 @api_router.post("/hash", response_model=Hash)
-async def create_hash(hash_data: HashCreate):
+async def create_hash(hash_data: HashCreate, user = Depends(require_admin)):
     hash_product = Hash(**hash_data.model_dump())
     doc = hash_product.model_dump()
     doc['created_at'] = doc['created_at'].isoformat()
@@ -363,7 +372,7 @@ async def create_hash(hash_data: HashCreate):
     return hash_product
 
 @api_router.put("/hash/{hash_id}", response_model=Hash)
-async def update_hash(hash_id: str, hash_data: HashCreate):
+async def update_hash(hash_id: str, hash_data: HashCreate, user = Depends(require_admin)):
     existing = await db.hash_products.find_one({"id": hash_id}, {"_id": 0})
     if not existing:
         raise HTTPException(status_code=404, detail="Hash product not found")
@@ -382,11 +391,40 @@ async def update_hash(hash_id: str, hash_data: HashCreate):
     return updated
 
 @api_router.delete("/hash/{hash_id}")
-async def delete_hash(hash_id: str):
+async def delete_hash(hash_id: str, user = Depends(require_admin)):
     result = await db.hash_products.delete_one({"id": hash_id})
     if result.deleted_count == 0:
         raise HTTPException(status_code=404, detail="Hash product not found")
     return {"message": "Hash product deleted successfully"}
+
+# ==================== ADMIN SETUP ENDPOINT ====================
+
+@api_router.post("/admin/setup")
+async def setup_admin(admin_email: str = Query(..., description="Email of user to make admin"), 
+                      secret_key: str = Query(..., description="Secret setup key")):
+    """One-time setup to make a user admin. Requires secret key."""
+    # You should change this secret key!
+    ADMIN_SETUP_KEY = os.environ.get('ADMIN_SETUP_KEY', 'weedwizard-admin-setup-2024')
+    
+    if secret_key != ADMIN_SETUP_KEY:
+        raise HTTPException(status_code=403, detail="Invalid setup key")
+    
+    result = await db.users.update_one(
+        {"email": admin_email},
+        {"$set": {"is_admin": True}}
+    )
+    
+    if result.modified_count == 0:
+        raise HTTPException(status_code=404, detail="User not found or already admin")
+    
+    return {"message": f"User {admin_email} is now an admin"}
+
+@api_router.get("/admin/check")
+async def check_admin(user = Depends(get_current_user)):
+    """Check if current user is admin"""
+    if not user:
+        return {"is_admin": False, "authenticated": False}
+    return {"is_admin": user.get('is_admin', False), "authenticated": True}
 
 # ==================== METADATA ENDPOINTS ====================
 
