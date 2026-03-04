@@ -5,18 +5,16 @@
 @tailwind utilities;
 
 :root {
-    /* Logo-matched colors */
-    --cream: #E8D4B4;
-    --cream-light: #F2E6D4;
-    --cream-dark: #D4C0A0;
-    --burnt-orange: #C47A4A;
-    --burnt-orange-light: #D4905C;
-    --burnt-orange-dark: #A86438;
-    --teal: #2D4A4A;
-    --teal-light: #3D5A5A;
-    --teal-dark: #1D3A3A;
-    --cream-glow: rgba(232, 212, 180, 0.25);
-    --orange-glow: rgba(196, 122, 74, 0.3);
+    /* WeedWizard Earthy Palette */
+    --deep-olive: #3A4630;
+    --sage-light: #CFD8B6;
+    --cream: #F6F3E8;
+    --amber: #D8A44A;
+    --deep-moss: #274B28;
+    --cream-dark: #E8E2D4;
+    --olive-light: #4A5A3E;
+    --amber-glow: rgba(216, 164, 74, 0.25);
+    --moss-glow: rgba(39, 75, 40, 0.3);
 }
 
 body {
@@ -24,8 +22,8 @@ body {
     font-family: 'Manrope', -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", "Oxygen", sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    background-color: #0A0A0A;
-    color: #FFFFFF;
+    background-color: var(--cream);
+    color: var(--deep-olive);
 }
 
 code {
@@ -39,16 +37,16 @@ code {
 }
 
 ::-webkit-scrollbar-track {
-    background: #171717;
+    background: var(--cream-dark);
 }
 
 ::-webkit-scrollbar-thumb {
-    background: var(--teal);
+    background: var(--sage-light);
     border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-    background: var(--teal-light);
+    background: var(--deep-olive);
 }
 
 /* Font classes */
@@ -60,102 +58,111 @@ code {
     font-family: 'Manrope', sans-serif;
 }
 
-/* Glass effect with teal tint */
+/* Glass effect - earthy */
 .glass {
-    background: rgba(23, 30, 30, 0.85);
+    background: rgba(246, 243, 232, 0.95);
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
-    border: 1px solid rgba(232, 212, 180, 0.1);
+    border: 1px solid rgba(58, 70, 48, 0.1);
+    box-shadow: 0 4px 20px rgba(58, 70, 48, 0.08);
+}
+
+.glass-dark {
+    background: rgba(58, 70, 48, 0.95);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(207, 216, 182, 0.2);
 }
 
 .glass-strong {
-    background: rgba(10, 15, 15, 0.95);
+    background: rgba(246, 243, 232, 0.98);
     backdrop-filter: blur(24px);
     -webkit-backdrop-filter: blur(24px);
-    border: 1px solid rgba(232, 212, 180, 0.1);
+    border: 1px solid rgba(58, 70, 48, 0.15);
+    box-shadow: 0 8px 32px rgba(58, 70, 48, 0.12);
 }
 
-/* Color overrides - Cream for highlights */
+/* Color overrides */
 .text-yellow-400, .text-amber-400 {
-    color: var(--cream) !important;
+    color: var(--amber) !important;
 }
 
 .text-yellow-300 {
-    color: var(--cream-light) !important;
+    color: var(--amber) !important;
 }
 
-/* Orange for primary buttons */
 .bg-yellow-400 {
-    background-color: var(--burnt-orange) !important;
+    background-color: var(--deep-moss) !important;
 }
 
 .bg-yellow-500, .hover\:bg-yellow-500:hover {
-    background-color: var(--burnt-orange-dark) !important;
+    background-color: var(--deep-olive) !important;
 }
 
 .bg-yellow-400\/10, .bg-yellow-400\/20 {
-    background-color: rgba(196, 122, 74, 0.15) !important;
+    background-color: rgba(39, 75, 40, 0.1) !important;
 }
 
 .border-yellow-400\/20, .border-yellow-400\/30, .border-yellow-500\/30, .border-yellow-500\/50 {
-    border-color: rgba(232, 212, 180, 0.2) !important;
+    border-color: rgba(58, 70, 48, 0.2) !important;
 }
 
 .focus\:border-yellow-500\/50:focus {
-    border-color: rgba(196, 122, 74, 0.5) !important;
+    border-color: var(--amber) !important;
 }
 
 .focus\:ring-yellow-500\/50:focus {
-    --tw-ring-color: rgba(196, 122, 74, 0.5) !important;
+    --tw-ring-color: rgba(216, 164, 74, 0.5) !important;
 }
 
-/* Amber text overrides */
+/* Amber/gold accent overrides */
 .text-amber-500 {
-    color: var(--burnt-orange) !important;
+    color: var(--amber) !important;
 }
 
 .fill-amber-500 {
-    fill: var(--burnt-orange) !important;
+    fill: var(--amber) !important;
 }
 
-/* Teal accents for variety */
+/* Green/Sativa badges */
 .bg-green-500\/20 {
-    background-color: rgba(45, 74, 74, 0.4) !important;
+    background-color: rgba(39, 75, 40, 0.15) !important;
 }
 
 .text-green-400 {
-    color: #5A8A8A !important;
+    color: var(--deep-moss) !important;
 }
 
-/* Glow effects - warmer cream */
+/* Purple/Indica badges */
+.bg-purple-500\/20 {
+    background-color: rgba(88, 60, 100, 0.15) !important;
+}
+
+.text-purple-400 {
+    color: #6B4C7A !important;
+}
+
+/* Hybrid badges */
+.bg-yellow-500\/20 {
+    background-color: rgba(216, 164, 74, 0.2) !important;
+}
+
+/* Glow effects */
 .glow-gold {
-    box-shadow: 0 0 20px var(--cream-glow);
+    box-shadow: 0 0 20px var(--amber-glow);
 }
 
 .glow-gold-strong {
-    box-shadow: 0 0 40px var(--cream-glow);
+    box-shadow: 0 0 40px var(--amber-glow);
 }
 
 .hover\:shadow-yellow-400\/20:hover, .hover\:shadow-yellow-400\/30:hover {
-    box-shadow: 0 10px 40px var(--orange-glow) !important;
+    box-shadow: 0 10px 40px rgba(58, 70, 48, 0.15) !important;
 }
 
 /* Text glow */
 .text-glow-gold {
-    text-shadow: 0 0 30px var(--cream-glow);
-}
-
-/* Grain texture overlay */
-.grain::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    opacity: 0.03;
-    pointer-events: none;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+    text-shadow: 0 0 30px var(--amber-glow);
 }
 
 /* Animation keyframes */
@@ -165,8 +172,8 @@ code {
 }
 
 @keyframes pulse-glow {
-    0%, 100% { box-shadow: 0 0 20px var(--cream-glow); }
-    50% { box-shadow: 0 0 40px rgba(232, 212, 180, 0.4); }
+    0%, 100% { box-shadow: 0 0 20px var(--moss-glow); }
+    50% { box-shadow: 0 0 40px rgba(39, 75, 40, 0.4); }
 }
 
 @keyframes fade-in {
@@ -208,41 +215,90 @@ code {
 
 .card-hover:hover {
     transform: translateY(-4px);
-    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
-    border-color: rgba(196, 122, 74, 0.3);
+    box-shadow: 0 20px 40px rgba(58, 70, 48, 0.15);
+    border-color: rgba(216, 164, 74, 0.4);
 }
 
 /* Rating stars */
 .star-filled {
-    color: var(--burnt-orange);
+    color: var(--amber);
 }
 
 .star-empty {
-    color: #404040;
+    color: var(--sage-light);
+}
+
+/* White text override for dark backgrounds */
+.text-white {
+    color: var(--cream) !important;
+}
+
+/* Neutral backgrounds */
+.bg-white\/10 {
+    background-color: rgba(58, 70, 48, 0.08) !important;
+}
+
+.bg-white\/5 {
+    background-color: rgba(58, 70, 48, 0.04) !important;
+}
+
+.bg-white\/20, .hover\:bg-white\/20:hover {
+    background-color: rgba(58, 70, 48, 0.12) !important;
+}
+
+.border-white\/10, .border-white\/5 {
+    border-color: rgba(58, 70, 48, 0.1) !important;
+}
+
+/* Neutral text */
+.text-neutral-400 {
+    color: rgba(58, 70, 48, 0.7) !important;
+}
+
+.text-neutral-500 {
+    color: rgba(58, 70, 48, 0.6) !important;
+}
+
+.text-neutral-300 {
+    color: rgba(58, 70, 48, 0.8) !important;
+}
+
+.text-neutral-600 {
+    color: rgba(58, 70, 48, 0.5) !important;
+}
+
+.placeholder-neutral-500::placeholder {
+    color: rgba(58, 70, 48, 0.5) !important;
+}
+
+/* Input backgrounds */
+.bg-neutral-800\/50 {
+    background-color: rgba(246, 243, 232, 0.8) !important;
+    border-color: rgba(58, 70, 48, 0.15) !important;
 }
 
 @layer base {
     :root {
-        --background: 0 0% 4%;
-        --foreground: 0 0% 100%;
-        --card: 180 10% 7%;
-        --card-foreground: 0 0% 100%;
-        --popover: 180 10% 7%;
-        --popover-foreground: 0 0% 100%;
-        --primary: 25 50% 53%;
-        --primary-foreground: 0 0% 100%;
-        --secondary: 180 20% 12%;
-        --secondary-foreground: 0 0% 100%;
-        --muted: 180 10% 15%;
-        --muted-foreground: 30 20% 70%;
-        --accent: 25 50% 45%;
-        --accent-foreground: 0 0% 100%;
+        --background: 45 30% 95%;
+        --foreground: 90 20% 20%;
+        --card: 45 25% 96%;
+        --card-foreground: 90 20% 20%;
+        --popover: 45 25% 96%;
+        --popover-foreground: 90 20% 20%;
+        --primary: 90 20% 25%;
+        --primary-foreground: 45 30% 95%;
+        --secondary: 75 25% 80%;
+        --secondary-foreground: 90 20% 20%;
+        --muted: 75 20% 85%;
+        --muted-foreground: 90 15% 40%;
+        --accent: 40 65% 55%;
+        --accent-foreground: 90 20% 15%;
         --destructive: 0 84.2% 60.2%;
         --destructive-foreground: 0 0% 98%;
-        --border: 180 10% 18%;
-        --input: 180 10% 15%;
-        --ring: 25 50% 53%;
-        --radius: 0.75rem;
+        --border: 90 15% 80%;
+        --input: 90 15% 85%;
+        --ring: 40 65% 55%;
+        --radius: 1rem;
     }
 }
 

@@ -1,28 +1,56 @@
 import { useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
 import axios from "axios";
-import { ArrowLeft, Star, Leaf, User, MapPin } from "lucide-react";
+import { ArrowLeft, Star, Leaf, User, MapPin, Heart, MessageSquare } from "lucide-react";
 import { API } from "@/App";
+import { useAuth } from "@/context/AuthContext";
+import { ReviewForm, ReviewList } from "@/components/ReviewComponents";
 
-export const StrainDetailPage = () => {
+export const StrainDetailPage = ({ onOpenAuth }) => {
   const { id } = useParams();
+  const { user, isAuthenticated, toggleFavorite } = useAuth();
   const [strain, setStrain] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [reviews, setReviews] = useState([]);
+  const [reviewStats, setReviewStats] = useState(null);
+  const [showReviewForm, setShowReviewForm] = useState(false);
+
+  const isFavorite = user?.favorite_strains?.includes(id);
 
   useEffect(() => {
-    const fetchStrain = async () => {
+    const fetchData = async () => {
       try {
-        const response = await axios.get(`${API}/strains/${id}`);
-        setStrain(response.data);
+        const [strainRes, reviewsRes] = await Promise.all([
+          axios.get(`${API}/strains/${id}`),
+          axios.get(`${API}/reviews/${id}`)
+        ]);
+        setStrain(strainRes.data);
+        setReviews(reviewsRes.data.reviews);
+        setReviewStats(reviewsRes.data.stats);
       } catch (err) {
         setError("Strain not found");
       } finally {
         setLoading(false);
       }
     };
-    fetchStrain();
+    fetchData();
   }, [id]);
+
+  const handleFavorite = async () => {
+    if (!isAuthenticated) {
+      onOpenAuth?.();
+      return;
+    }
+    await toggleFavorite(id);
+  };
+
+  const handleReviewSuccess = async () => {
+    setShowReviewForm(false);
+    const reviewsRes = await axios.get(`${API}/reviews/${id}`);
+    setReviews(reviewsRes.data.reviews);
+    setReviewStats(reviewsRes.data.stats);
+  };
 
   const renderStars = (rating) => {
     const stars = [];
@@ -31,11 +59,11 @@ export const StrainDetailPage = () => {
     
     for (let i = 0; i < 5; i++) {
       if (i < fullStars) {
-        stars.push(<Star key={i} className="w-5 h-5 fill-amber-500 text-amber-500" />);
+        stars.push(<Star key={i} className="w-5 h-5 fill-amber text-amber" />);
       } else if (i === fullStars && hasHalf) {
-        stars.push(<Star key={i} className="w-5 h-5 fill-amber-500/50 text-amber-500" />);
+        stars.push(<Star key={i} className="w-5 h-5 fill-amber/50 text-amber" />);
       } else {
-        stars.push(<Star key={i} className="w-5 h-5 text-neutral-600" />);
+        stars.push(<Star key={i} className="w-5 h-5 text-sage-light" />);
       }
     }
     return stars;
@@ -44,7 +72,7 @@ export const StrainDetailPage = () => {
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <div className="w-8 h-8 border-2 border-yellow-400 border-t-transparent rounded-full animate-spin" />
+        <div className="w-8 h-8 border-2 border-amber border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }
@@ -52,9 +80,9 @@ export const StrainDetailPage = () => {
   if (error || !strain) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center">
-        <Leaf className="w-16 h-16 text-neutral-600 mb-4" />
-        <h2 className="font-cinzel text-2xl font-bold text-white mb-2">Strain Not Found</h2>
-        <Link to="/strains" className="text-yellow-400 hover:text-yellow-300">
+        <Leaf className="w-16 h-16 text-sage-light mb-4" />
+        <h2 className="font-cinzel text-2xl font-bold text-deep-olive mb-2">Strain Not Found</h2>
+        <Link to="/strains" className="text-amber hover:underline">
           Back to Strains
         </Link>
       </div>
@@ -64,9 +92,9 @@ export const StrainDetailPage = () => {
   const effects = strain.effects?.split(/[·•,|]/).map(e => e.trim()).filter(Boolean) || [];
 
   return (
-    <div className="min-h-screen" data-testid="strain-detail-page">
+    <div className="min-h-screen bg-cream" data-testid="strain-detail-page">
       {/* Hero Section */}
-      <div className="relative h-[50vh] min-h-[400px]">
+      <div className="relative h-[40vh] min-h-[300px]">
         <div className="absolute inset-0">
           <img
             src={strain.image_url || "https://images.unsplash.com/photo-1677080602378-3a35330c098a?w=1200"}
@@ -76,19 +104,32 @@ export const StrainDetailPage = () => {
               e.target.src = "https://images.unsplash.com/photo-1677080602378-3a35330c098a?w=1200";
             }}
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#0A0A0A] via-[#0A0A0A]/60 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-cream via-cream/60 to-transparent" />
         </div>
 
         {/* Back Button */}
         <div className="absolute top-4 left-4 z-10">
           <Link
             to="/strains"
-            className="flex items-center gap-2 px-4 py-2 glass rounded-full text-white hover:text-yellow-400 transition-colors"
+            className="flex items-center gap-2 px-4 py-2 glass rounded-full text-deep-olive hover:text-amber transition-colors"
             data-testid="back-to-strains"
           >
             <ArrowLeft className="w-4 h-4" />
             Back
           </Link>
+        </div>
+
+        {/* Favorite Button */}
+        <div className="absolute top-4 right-4 z-10">
+          <button
+            onClick={handleFavorite}
+            className={`flex items-center gap-2 px-4 py-2 glass rounded-full transition-colors ${
+              isFavorite ? 'text-red-500' : 'text-deep-olive hover:text-red-500'
+            }`}
+            data-testid="favorite-btn"
+          >
+            <Heart className={`w-5 h-5 ${isFavorite ? 'fill-current' : ''}`} />
+          </button>
         </div>
 
         {/* Strain Name Overlay */}
@@ -97,26 +138,27 @@ export const StrainDetailPage = () => {
             <div className="flex items-center gap-3 mb-4">
               <span className={`px-4 py-1.5 rounded-full text-sm font-medium ${
                 strain.strain_type?.toLowerCase().includes('sativa')
-                  ? 'bg-green-500/20 text-green-400 border border-green-500/30'
+                  ? 'bg-deep-moss/20 text-deep-moss border border-deep-moss/30'
                   : strain.strain_type?.toLowerCase().includes('indica')
-                  ? 'bg-purple-500/20 text-purple-400 border border-purple-500/30'
-                  : 'bg-yellow-500/20 text-yellow-400 border border-yellow-500/30'
+                  ? 'bg-purple-100 text-purple-700 border border-purple-200'
+                  : 'bg-amber/20 text-amber border border-amber/30'
               }`}>
                 {strain.strain_type}
               </span>
               {strain.thc_cbd && (
-                <span className="px-4 py-1.5 rounded-full text-sm font-medium bg-white/10 text-neutral-300 border border-white/10">
+                <span className="px-4 py-1.5 rounded-full text-sm font-medium bg-deep-olive/10 text-deep-olive border border-deep-olive/20">
                   {strain.thc_cbd}
                 </span>
               )}
             </div>
-            <h1 className="font-cinzel text-4xl sm:text-5xl lg:text-6xl font-bold text-white text-glow-gold mb-4">
+            <h1 className="font-cinzel text-4xl sm:text-5xl font-bold text-deep-olive mb-4">
               {strain.name}
             </h1>
             {strain.rating && (
               <div className="flex items-center gap-2">
                 {renderStars(strain.rating)}
-                <span className="text-white font-medium ml-2">{strain.rating} / 5</span>
+                <span className="text-deep-olive font-medium ml-2">{strain.rating} / 5</span>
+                <span className="text-neutral-500 text-sm">(Wizard's Rating)</span>
               </div>
             )}
           </div>
@@ -131,10 +173,10 @@ export const StrainDetailPage = () => {
             {/* Wizard's Thoughts */}
             {strain.wizards_thoughts && (
               <div className="glass rounded-2xl p-6">
-                <h2 className="font-cinzel text-xl font-bold text-yellow-400 mb-4">
+                <h2 className="font-cinzel text-xl font-bold text-amber mb-4">
                   Wizard's Thoughts
                 </h2>
-                <p className="font-manrope text-neutral-300 leading-relaxed">
+                <p className="font-manrope text-deep-olive/80 leading-relaxed">
                   {strain.wizards_thoughts}
                 </p>
               </div>
@@ -143,12 +185,12 @@ export const StrainDetailPage = () => {
             {/* Effects */}
             {effects.length > 0 && (
               <div className="glass rounded-2xl p-6">
-                <h2 className="font-cinzel text-xl font-bold text-white mb-4">Effects</h2>
+                <h2 className="font-cinzel text-xl font-bold text-deep-olive mb-4">Effects</h2>
                 <div className="flex flex-wrap gap-3">
                   {effects.map((effect, i) => (
                     <span
                       key={i}
-                      className="px-4 py-2 rounded-full bg-yellow-400/10 text-yellow-400 border border-yellow-400/20 font-medium"
+                      className="px-4 py-2 rounded-full bg-sage-light/40 text-deep-olive border border-deep-olive/10 font-medium"
                     >
                       {effect}
                     </span>
@@ -160,26 +202,69 @@ export const StrainDetailPage = () => {
             {/* Genetics */}
             {strain.crossings && (
               <div className="glass rounded-2xl p-6">
-                <h2 className="font-cinzel text-xl font-bold text-white mb-4">Genetics</h2>
-                <p className="font-manrope text-neutral-300">
+                <h2 className="font-cinzel text-xl font-bold text-deep-olive mb-4">Genetics</h2>
+                <p className="font-manrope text-deep-olive/80">
                   {strain.crossings}
                 </p>
               </div>
             )}
+
+            {/* Reviews Section */}
+            <div className="glass rounded-2xl p-6">
+              <div className="flex items-center justify-between mb-6">
+                <h2 className="font-cinzel text-xl font-bold text-deep-olive flex items-center gap-2">
+                  <MessageSquare className="w-5 h-5 text-amber" />
+                  Community Reviews
+                  {reviewStats?.count > 0 && (
+                    <span className="text-sm font-normal text-neutral-500">
+                      ({reviewStats.count})
+                    </span>
+                  )}
+                </h2>
+                {isAuthenticated && !showReviewForm && (
+                  <button
+                    onClick={() => setShowReviewForm(true)}
+                    className="px-4 py-2 bg-deep-moss text-cream rounded-full text-sm font-medium hover:bg-deep-olive transition-colors"
+                    data-testid="write-review-btn"
+                  >
+                    Write Review
+                  </button>
+                )}
+                {!isAuthenticated && (
+                  <button
+                    onClick={onOpenAuth}
+                    className="px-4 py-2 border border-deep-olive/20 text-deep-olive rounded-full text-sm font-medium hover:bg-sage-light/20 transition-colors"
+                  >
+                    Sign in to Review
+                  </button>
+                )}
+              </div>
+
+              {showReviewForm ? (
+                <ReviewForm
+                  strainId={id}
+                  strainName={strain.name}
+                  onSuccess={handleReviewSuccess}
+                  onCancel={() => setShowReviewForm(false)}
+                />
+              ) : (
+                <ReviewList reviews={reviews} stats={reviewStats} />
+              )}
+            </div>
           </div>
 
           {/* Sidebar */}
           <div className="space-y-6">
             {/* Grower Info */}
             <div className="glass rounded-2xl p-6">
-              <h3 className="font-cinzel text-lg font-bold text-white mb-4">Grower</h3>
+              <h3 className="font-cinzel text-lg font-bold text-deep-olive mb-4">Grower</h3>
               <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-full bg-yellow-400/20 flex items-center justify-center">
-                  <User className="w-6 h-6 text-yellow-400" />
+                <div className="w-12 h-12 rounded-full bg-deep-moss/20 flex items-center justify-center">
+                  <User className="w-6 h-6 text-deep-moss" />
                 </div>
                 <div>
-                  <p className="font-medium text-white">{strain.grower}</p>
-                  <p className="text-sm text-neutral-400">Licensed Grower</p>
+                  <p className="font-medium text-deep-olive">{strain.grower}</p>
+                  <p className="text-sm text-neutral-500">Licensed Grower</p>
                 </div>
               </div>
             </div>
@@ -187,14 +272,14 @@ export const StrainDetailPage = () => {
             {/* Availability */}
             {strain.availability && (
               <div className="glass rounded-2xl p-6">
-                <h3 className="font-cinzel text-lg font-bold text-white mb-4">Availability</h3>
+                <h3 className="font-cinzel text-lg font-bold text-deep-olive mb-4">Availability</h3>
                 <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 rounded-full bg-green-500/20 flex items-center justify-center">
-                    <MapPin className="w-6 h-6 text-green-400" />
+                  <div className="w-12 h-12 rounded-full bg-deep-moss/20 flex items-center justify-center">
+                    <MapPin className="w-6 h-6 text-deep-moss" />
                   </div>
                   <div>
-                    <p className="font-medium text-white">{strain.availability}</p>
-                    <p className="text-sm text-neutral-400">Where to find</p>
+                    <p className="font-medium text-deep-olive">{strain.availability}</p>
+                    <p className="text-sm text-neutral-500">Where to find</p>
                   </div>
                 </div>
               </div>
@@ -202,22 +287,28 @@ export const StrainDetailPage = () => {
 
             {/* Quick Stats */}
             <div className="glass rounded-2xl p-6">
-              <h3 className="font-cinzel text-lg font-bold text-white mb-4">Quick Stats</h3>
+              <h3 className="font-cinzel text-lg font-bold text-deep-olive mb-4">Quick Stats</h3>
               <div className="space-y-4">
                 <div className="flex justify-between">
-                  <span className="text-neutral-400">Type</span>
-                  <span className="text-white font-medium">{strain.strain_type}</span>
+                  <span className="text-neutral-500">Type</span>
+                  <span className="text-deep-olive font-medium">{strain.strain_type}</span>
                 </div>
                 {strain.thc_cbd && (
                   <div className="flex justify-between">
-                    <span className="text-neutral-400">THC/CBD</span>
-                    <span className="text-white font-medium">{strain.thc_cbd}</span>
+                    <span className="text-neutral-500">THC/CBD</span>
+                    <span className="text-deep-olive font-medium">{strain.thc_cbd}</span>
                   </div>
                 )}
                 {strain.rating && (
                   <div className="flex justify-between">
-                    <span className="text-neutral-400">Rating</span>
-                    <span className="text-yellow-400 font-medium">{strain.rating} / 5</span>
+                    <span className="text-neutral-500">Wizard's Rating</span>
+                    <span className="text-amber font-medium">{strain.rating} / 5</span>
+                  </div>
+                )}
+                {reviewStats?.avg_overall > 0 && (
+                  <div className="flex justify-between">
+                    <span className="text-neutral-500">Community Rating</span>
+                    <span className="text-deep-moss font-medium">{reviewStats.avg_overall} / 5</span>
                   </div>
                 )}
               </div>

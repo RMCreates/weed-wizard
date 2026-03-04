@@ -39,74 +39,70 @@ export const HomePage = ({ onOpenChat }) => {
     
     for (let i = 0; i < 5; i++) {
       if (i < fullStars) {
-        stars.push(<Star key={i} className="w-4 h-4 fill-amber-500 text-amber-500" />);
+        stars.push(<Star key={i} className="w-4 h-4 fill-amber text-amber" />);
       } else if (i === fullStars && hasHalf) {
-        stars.push(<Star key={i} className="w-4 h-4 fill-amber-500/50 text-amber-500" />);
+        stars.push(<Star key={i} className="w-4 h-4 fill-amber/50 text-amber" />);
       } else {
-        stars.push(<Star key={i} className="w-4 h-4 text-neutral-600" />);
+        stars.push(<Star key={i} className="w-4 h-4 text-sage-light" />);
       }
     }
     return stars;
   };
 
   return (
-    <div className="min-h-screen" data-testid="home-page">
+    <div className="min-h-screen bg-cream" data-testid="home-page">
       {/* Hero Section */}
-      <section className="relative min-h-[90vh] flex items-center justify-center overflow-hidden">
+      <section className="relative min-h-[85vh] flex items-center justify-center overflow-hidden">
         {/* Background */}
-        <div className="absolute inset-0 bg-gradient-to-b from-neutral-950 via-neutral-900 to-[#0A0A0A]">
-          <div className="absolute inset-0 opacity-20" style={{
+        <div className="absolute inset-0 bg-gradient-to-b from-sage-light/30 via-cream to-cream">
+          <div className="absolute inset-0 opacity-10" style={{
             backgroundImage: `url('https://images.unsplash.com/photo-1758903846648-835704adffde?w=1920&q=80')`,
             backgroundSize: 'cover',
             backgroundPosition: 'center'
           }} />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#0A0A0A] via-transparent to-transparent" />
         </div>
 
         {/* Content */}
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <div className="animate-fade-in">
             {/* Wizard Icon */}
-            <div className="inline-flex items-center justify-center w-20 h-20 rounded-full bg-yellow-400/20 mb-8 animate-float glow-gold">
-              <Wand2 className="w-10 h-10 text-yellow-400" />
+            <div className="inline-flex items-center justify-center mb-8">
+              <img 
+                src="https://customer-assets.emergentagent.com/job_weedwizard-review/artifacts/n6ssgx71__edited%20%282%29.png" 
+                alt="Weed Wizard"
+                className="h-28 w-auto animate-float"
+              />
             </div>
 
             <h1 className="font-cinzel text-4xl sm:text-6xl lg:text-7xl font-bold mb-6 tracking-tight">
-              <span className="text-white">Discover Every</span>
+              <span className="text-deep-olive">Cannabis Intelligence</span>
               <br />
-              <span className="text-yellow-400 text-glow-gold">Strain</span>
+              <span className="text-amber">for Groningen</span>
             </h1>
 
-            <p className="font-manrope text-lg sm:text-xl text-neutral-400 max-w-2xl mx-auto mb-10 leading-relaxed">
-              Your magical guide to the Dutch Wietexperiment in Groningen. 
-              Verified strain info, licensed growers, and AI-powered recommendations.
+            <p className="font-manrope text-lg sm:text-xl text-deep-olive/70 max-w-2xl mx-auto mb-10 leading-relaxed">
+              A structured, data-driven platform for the Dutch Wietexperiment. 
+              Verified strain info, AI recommendations, and community insights.
             </p>
 
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
               <button
                 onClick={onOpenChat}
-                className="flex items-center gap-3 bg-yellow-400 text-black px-8 py-4 rounded-full font-bold text-lg hover:bg-yellow-500 transition-all shadow-lg hover:shadow-yellow-400/30 glow-gold"
+                className="flex items-center gap-3 bg-deep-moss text-cream px-8 py-4 rounded-full font-bold text-lg hover:bg-deep-olive transition-all shadow-lg"
                 data-testid="hero-ask-wizard-btn"
               >
                 <Sparkles className="w-5 h-5" />
-                Ask the Wizard
+                Get Recommendations
               </button>
               <Link
                 to="/strains"
-                className="flex items-center gap-3 bg-white/10 text-white px-8 py-4 rounded-full font-bold text-lg hover:bg-white/20 transition-all backdrop-blur-sm border border-white/10"
+                className="flex items-center gap-3 bg-cream text-deep-olive px-8 py-4 rounded-full font-bold text-lg hover:bg-sage-light/30 transition-all border border-deep-olive/20"
                 data-testid="hero-explore-btn"
               >
                 <Leaf className="w-5 h-5" />
-                Explore Strains
+                Explore Database
               </Link>
             </div>
-          </div>
-        </div>
-
-        {/* Scroll indicator */}
-        <div className="absolute bottom-8 left-1/2 -translate-x-1/2 animate-bounce">
-          <div className="w-6 h-10 rounded-full border-2 border-white/20 flex items-start justify-center p-2">
-            <div className="w-1 h-2 bg-white/40 rounded-full" />
           </div>
         </div>
       </section>
@@ -125,13 +121,13 @@ export const HomePage = ({ onOpenChat }) => {
                 className="glass rounded-2xl p-8 text-center card-hover"
                 data-testid={`stat-card-${i}`}
               >
-                <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-yellow-400/10 mb-4">
-                  <stat.icon className="w-6 h-6 text-yellow-400" />
+                <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-deep-moss/10 mb-4">
+                  <stat.icon className="w-6 h-6 text-deep-moss" />
                 </div>
-                <div className="font-cinzel text-4xl font-bold text-yellow-400 mb-2">
+                <div className="font-cinzel text-4xl font-bold text-amber mb-2">
                   {loading ? "..." : stat.value}
                 </div>
-                <div className="font-manrope text-neutral-400">{stat.label}</div>
+                <div className="font-manrope text-deep-olive/70">{stat.label}</div>
               </div>
             ))}
           </div>
@@ -143,14 +139,14 @@ export const HomePage = ({ onOpenChat }) => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between mb-12">
             <div>
-              <h2 className="font-cinzel text-3xl sm:text-4xl font-bold text-white mb-2">
-                Top Rated <span className="text-yellow-400">Strains</span>
+              <h2 className="font-cinzel text-3xl sm:text-4xl font-bold text-deep-olive mb-2">
+                Top Rated <span className="text-amber">Strains</span>
               </h2>
-              <p className="font-manrope text-neutral-400">Highest rated by the Wizard</p>
+              <p className="font-manrope text-deep-olive/60">Highest rated by the Wizard</p>
             </div>
             <Link
               to="/strains"
-              className="hidden sm:flex items-center gap-2 text-yellow-400 hover:text-yellow-300 font-medium transition-colors"
+              className="hidden sm:flex items-center gap-2 text-amber hover:text-deep-olive font-medium transition-colors"
               data-testid="view-all-strains-link"
             >
               View All
@@ -180,15 +176,15 @@ export const HomePage = ({ onOpenChat }) => {
                         e.target.src = "https://images.unsplash.com/photo-1677080602378-3a35330c098a?w=400";
                       }}
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-deep-olive/80 via-transparent to-transparent" />
                     <div className="absolute bottom-4 left-4 right-4">
                       <div className="flex items-center gap-1 mb-2">
                         {renderStars(strain.rating)}
                       </div>
-                      <h3 className="font-cinzel text-lg font-bold text-white truncate">
+                      <h3 className="font-cinzel text-lg font-bold text-cream truncate">
                         {strain.name}
                       </h3>
-                      <p className="font-manrope text-sm text-neutral-400">
+                      <p className="font-manrope text-sm text-cream/70">
                         {strain.grower}
                       </p>
                     </div>
@@ -197,15 +193,15 @@ export const HomePage = ({ onOpenChat }) => {
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className={`px-3 py-1 rounded-full text-xs font-medium ${
                         strain.strain_type?.toLowerCase().includes('sativa')
-                          ? 'bg-green-500/20 text-green-400'
+                          ? 'bg-deep-moss/20 text-deep-moss'
                           : strain.strain_type?.toLowerCase().includes('indica')
-                          ? 'bg-purple-500/20 text-purple-400'
-                          : 'bg-yellow-500/20 text-yellow-400'
+                          ? 'bg-purple-100 text-purple-700'
+                          : 'bg-amber/20 text-amber'
                       }`}>
                         {strain.strain_type}
                       </span>
                       {strain.thc_cbd && (
-                        <span className="px-3 py-1 rounded-full text-xs font-medium bg-white/10 text-neutral-300">
+                        <span className="px-3 py-1 rounded-full text-xs font-medium bg-deep-olive/10 text-deep-olive">
                           {strain.thc_cbd.split('|')[0].trim()}
                         </span>
                       )}
@@ -214,7 +210,7 @@ export const HomePage = ({ onOpenChat }) => {
                 </Link>
               ))
             ) : (
-              <div className="col-span-full text-center py-12 text-neutral-400">
+              <div className="col-span-full text-center py-12 text-deep-olive/60">
                 No strains found. Add some in the Admin panel!
               </div>
             )}
@@ -222,7 +218,7 @@ export const HomePage = ({ onOpenChat }) => {
 
           <Link
             to="/strains"
-            className="sm:hidden flex items-center justify-center gap-2 mt-8 text-yellow-400 hover:text-yellow-300 font-medium transition-colors"
+            className="sm:hidden flex items-center justify-center gap-2 mt-8 text-amber hover:text-deep-olive font-medium transition-colors"
           >
             View All Strains
             <ChevronRight className="w-5 h-5" />
@@ -234,25 +230,17 @@ export const HomePage = ({ onOpenChat }) => {
       <section className="py-20 relative">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="glass rounded-3xl p-8 sm:p-12 text-center relative overflow-hidden">
-            <div className="absolute inset-0 opacity-10" style={{
-              backgroundImage: `url('https://images.unsplash.com/photo-1566222397602-39b07e1bea3f?w=1920&q=80')`,
-              backgroundSize: 'cover',
-              backgroundPosition: 'center'
-            }} />
             <div className="relative z-10">
-              <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-yellow-400/20 mb-6 animate-pulse-glow">
-                <Wand2 className="w-8 h-8 text-yellow-400" />
-              </div>
-              <h2 className="font-cinzel text-3xl sm:text-4xl font-bold text-white mb-4">
-                Not Sure What to Smoke?
+              <h2 className="font-cinzel text-3xl sm:text-4xl font-bold text-deep-olive mb-4">
+                Not Sure Where to Start?
               </h2>
-              <p className="font-manrope text-lg text-neutral-400 max-w-xl mx-auto mb-8">
-                Let the Weed Wizard guide you to your perfect strain based on your mood, 
-                preferences, and desired effects.
+              <p className="font-manrope text-lg text-deep-olive/70 max-w-xl mx-auto mb-8">
+                Our AI-powered recommendation engine helps match strains to your preferences. 
+                Think of it as a cannabis sommelier. 🌿
               </p>
               <button
                 onClick={onOpenChat}
-                className="inline-flex items-center gap-3 bg-yellow-400 text-black px-8 py-4 rounded-full font-bold text-lg hover:bg-yellow-500 transition-all shadow-lg hover:shadow-yellow-400/30"
+                className="inline-flex items-center gap-3 bg-deep-moss text-cream px-8 py-4 rounded-full font-bold text-lg hover:bg-deep-olive transition-all"
                 data-testid="cta-ask-wizard-btn"
               >
                 <Sparkles className="w-5 h-5" />
@@ -264,7 +252,7 @@ export const HomePage = ({ onOpenChat }) => {
       </section>
 
       {/* Footer */}
-      <footer className="py-12 border-t border-white/5">
+      <footer className="py-12 border-t border-deep-olive/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
             <img 
@@ -272,8 +260,8 @@ export const HomePage = ({ onOpenChat }) => {
               alt="Weed Wizard"
               className="h-16 w-auto"
             />
-            <p className="font-manrope text-sm text-neutral-500">
-              Your guide to the Dutch Wietexperiment in Groningen
+            <p className="font-manrope text-sm text-deep-olive/50">
+              Cannabis intelligence for the Dutch Wietexperiment in Groningen
             </p>
           </div>
         </div>

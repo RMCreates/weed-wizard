@@ -69,7 +69,7 @@ export const WizardChat = ({ isOpen, onClose }) => {
       console.error("Chat error:", error);
       const errorMessage = {
         role: "assistant",
-        content: "Apologies, the magical connection seems disrupted. Please try again.",
+        content: "Apologies, the connection seems disrupted. Please try again.",
       };
       setMessages((prev) => [...prev, errorMessage]);
     } finally {
@@ -103,27 +103,29 @@ export const WizardChat = ({ isOpen, onClose }) => {
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4" data-testid="wizard-chat-modal">
       {/* Backdrop */}
       <div
-        className="absolute inset-0 bg-black/80 backdrop-blur-sm"
+        className="absolute inset-0 bg-black/50 backdrop-blur-sm"
         onClick={onClose}
       />
 
       {/* Chat Container */}
       <div className="relative w-full max-w-2xl h-[80vh] max-h-[700px] glass-strong rounded-3xl flex flex-col overflow-hidden animate-fade-in">
         {/* Header */}
-        <div className="flex items-center justify-between p-4 border-b border-white/10">
+        <div className="flex items-center justify-between p-4 border-b border-deep-olive/10">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-yellow-400/20 flex items-center justify-center animate-pulse-glow">
-              <Wand2 className="w-5 h-5 text-yellow-400" />
-            </div>
+            <img 
+              src="https://customer-assets.emergentagent.com/job_weedwizard-review/artifacts/n6ssgx71__edited%20%282%29.png" 
+              alt="Weed Wizard"
+              className="w-10 h-10 object-contain"
+            />
             <div>
-              <h3 className="font-cinzel font-bold text-white">Weed Wizard</h3>
-              <p className="text-xs text-neutral-400">Your magical strain guide</p>
+              <h3 className="font-cinzel font-bold text-deep-olive">Weed Wizard</h3>
+              <p className="text-xs text-deep-olive/60">Cannabis Sommelier</p>
             </div>
           </div>
           <div className="flex items-center gap-2">
             <button
               onClick={handleClearHistory}
-              className="p-2 text-neutral-400 hover:text-red-400 transition-colors"
+              className="p-2 text-deep-olive/50 hover:text-red-500 transition-colors"
               title="Clear chat history"
               data-testid="clear-chat-btn"
             >
@@ -131,7 +133,7 @@ export const WizardChat = ({ isOpen, onClose }) => {
             </button>
             <button
               onClick={onClose}
-              className="p-2 text-neutral-400 hover:text-white transition-colors"
+              className="p-2 text-deep-olive/50 hover:text-deep-olive transition-colors"
               data-testid="close-chat-btn"
             >
               <X className="w-5 h-5" />
@@ -143,36 +145,35 @@ export const WizardChat = ({ isOpen, onClose }) => {
         <div className="flex-1 overflow-y-auto p-4 space-y-4">
           {messages.length === 0 ? (
             <div className="h-full flex flex-col items-center justify-center text-center p-6">
-              <div className="w-20 h-20 rounded-full bg-yellow-400/10 flex items-center justify-center mb-6 animate-float">
+              <div className="w-20 h-20 rounded-full bg-deep-moss/10 flex items-center justify-center mb-6 animate-float">
                 <img 
                   src="https://customer-assets.emergentagent.com/job_weedwizard-review/artifacts/n6ssgx71__edited%20%282%29.png" 
                   alt="Weed Wizard"
                   className="w-16 h-16 object-contain"
                 />
               </div>
-              <h3 className="font-cinzel text-xl font-bold text-white mb-2">
-                Greetings, Fellow Traveler! 🧙‍♂️
+              <h3 className="font-cinzel text-xl font-bold text-deep-olive mb-2">
+                Welcome to the Wizard 🌿
               </h3>
-              <p className="text-neutral-400 max-w-sm mb-2">
-                I'm the Weed Wizard - your friendly neighborhood cannabis sommelier. 
-                Tell me what vibe you're going for and I'll find your perfect match!
+              <p className="text-deep-olive/60 max-w-sm mb-2">
+                I'm here to help you find the right strain based on your preferences. 
+                Think of me as your cannabis sommelier.
               </p>
-              <p className="text-neutral-500 text-sm mb-6">
-                ✨ No sales pitch, just honest guidance ✨
+              <p className="text-deep-olive/40 text-sm mb-6">
+                Tell me what effect you're looking for, or try one of these:
               </p>
               <div className="flex flex-wrap gap-2 justify-center">
                 {[
                   "🌙 Evening relaxation",
-                  "🎨 Creative boost", 
-                  "😴 Help me sleep",
-                  "🎉 Social & chatty",
-                  "🧘 Calm my mind",
-                  "⚡ Energy & focus"
+                  "🎨 Creative focus", 
+                  "😴 Better sleep",
+                  "🎉 Social energy",
+                  "🧘 Calm & centered"
                 ].map((suggestion) => (
                     <button
                       key={suggestion}
                       onClick={() => setInput(suggestion)}
-                      className="px-4 py-2 rounded-full bg-white/5 border border-white/10 text-sm text-neutral-300 hover:border-yellow-400/50 hover:text-yellow-400 transition-colors"
+                      className="px-4 py-2 rounded-full bg-sage-light/30 border border-deep-olive/10 text-sm text-deep-olive hover:border-amber/50 hover:bg-amber/10 transition-colors"
                       data-testid={`suggestion-${suggestion.slice(2).replace(/\s+/g, '-').toLowerCase()}`}
                     >
                       {suggestion}
@@ -190,15 +191,15 @@ export const WizardChat = ({ isOpen, onClose }) => {
                 <div
                   className={`max-w-[80%] rounded-2xl px-4 py-3 ${
                     msg.role === "user"
-                      ? "bg-yellow-400 text-black"
-                      : "bg-white/10 text-white"
+                      ? "bg-deep-moss text-cream"
+                      : "bg-sage-light/40 text-deep-olive border border-deep-olive/10"
                   }`}
                   data-testid={`chat-message-${i}`}
                 >
                   {msg.role === "assistant" && (
                     <div className="flex items-center gap-2 mb-2">
-                      <Wand2 className="w-4 h-4 text-yellow-400" />
-                      <span className="text-xs font-medium text-yellow-400">Weed Wizard</span>
+                      <Wand2 className="w-4 h-4 text-amber" />
+                      <span className="text-xs font-medium text-amber">Weed Wizard</span>
                     </div>
                   )}
                   <p className="text-sm whitespace-pre-wrap">{msg.content}</p>
@@ -208,10 +209,10 @@ export const WizardChat = ({ isOpen, onClose }) => {
           )}
           {isLoading && (
             <div className="flex justify-start">
-              <div className="bg-white/10 rounded-2xl px-4 py-3">
+              <div className="bg-sage-light/40 border border-deep-olive/10 rounded-2xl px-4 py-3">
                 <div className="flex items-center gap-2">
-                  <Loader2 className="w-4 h-4 text-yellow-400 animate-spin" />
-                  <span className="text-sm text-neutral-400">The Wizard is thinking...</span>
+                  <Loader2 className="w-4 h-4 text-amber animate-spin" />
+                  <span className="text-sm text-deep-olive/60">Analyzing preferences...</span>
                 </div>
               </div>
             </div>
@@ -220,7 +221,7 @@ export const WizardChat = ({ isOpen, onClose }) => {
         </div>
 
         {/* Input */}
-        <div className="p-4 border-t border-white/10">
+        <div className="p-4 border-t border-deep-olive/10">
           <div className="flex items-center gap-3">
             <input
               ref={inputRef}
@@ -228,15 +229,15 @@ export const WizardChat = ({ isOpen, onClose }) => {
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyPress={handleKeyPress}
-              placeholder="Ask the Wizard..."
-              className="flex-1 px-4 py-3 bg-neutral-800/50 border border-white/10 rounded-xl text-white placeholder-neutral-500 focus:outline-none focus:border-yellow-500/50 transition-colors"
+              placeholder="Describe what you're looking for..."
+              className="flex-1 px-4 py-3 bg-cream border border-deep-olive/20 rounded-xl text-deep-olive placeholder-deep-olive/40 focus:outline-none focus:border-amber transition-colors"
               disabled={isLoading}
               data-testid="chat-input"
             />
             <button
               onClick={handleSend}
               disabled={!input.trim() || isLoading}
-              className="p-3 bg-yellow-400 text-black rounded-xl hover:bg-yellow-500 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              className="p-3 bg-deep-moss text-cream rounded-xl hover:bg-deep-olive transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               data-testid="send-message-btn"
             >
               <Send className="w-5 h-5" />

@@ -1,19 +1,29 @@
-from fastapi import FastAPI, APIRouter, HTTPException, Query
+from fastapi import FastAPI, APIRouter, HTTPException, Query, Depends
 from fastapi.responses import StreamingResponse
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
 import os
 import logging
 from pathlib import Path
-from pydantic import BaseModel, Field, ConfigDict
+from pydantic import BaseModel, Field, ConfigDict, EmailStr
 from typing import List, Optional
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 import asyncio
+import jwt
+import bcrypt
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
+
+# JWT Configuration
+JWT_SECRET = os.environ.get('JWT_SECRET', 'weedwizard-secret-key-change-in-production')
+JWT_ALGORITHM = "HS256"
+JWT_EXPIRATION_HOURS = 24 * 7  # 1 week
+
+security = HTTPBearer(auto_error=False)
 
 # MongoDB connection
 mongo_url = os.environ['MONGO_URL']
@@ -25,6 +35,101 @@ app = FastAPI()
 
 # Create a router with the /api prefix
 api_router = APIRouter(prefix="/api")
+
+# ==================== AUTH HELPERS ====================
+
+def hash_password(password: str) -> str:
+    return bcrypt.hashpw(password.encode('utf-8'), bcrypt.gensalt()).decode('utf-8')
+
+def verify_password(password: str, hashed: str) -> bool:
+    return bcrypt.checkpw(password.encode('utf-8'), hashed.encode('utf-8'))
+
+def create_token(user_id: str, username: str) -> str:
+    payload = {
+        "user_id": user_id,
+        "username": username,
+        "exp": datetime.now(timezone.utc) + timedelta(hours=JWT_EXPIRATION_HOURS)
+    }
+    return jwt.encode(payload, JWT_SECRET, algorithm=JWT_ALGORITHM)
+
+async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(security)):
+    if not credentials:
+        return None
+    try:
+        payload = jwt.decode(credentials.credentials, JWT_SECRET, algorithms=[JWT_ALGORITHM])
+        user = await db.users.find_one({"id": payload["user_id"]}, {"_id": 0, "password": 0})
+        return user
+    except:
+        return None
+
+async def require_auth(credentials: HTTPAuthorizationCredentials = Depends(security)):
+    user = await get_current_user(credentials)
+    if not user:
+        raise HTTPException(status_code=401, detail="Authentication required")
+    return user
+
+# ==================== USER MODELS ====================
+
+class User(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    username: str
+    email: str
+    password: str  # hashed
+    profile_image: Optional[str] = ""
+    bio: Optional[str] = ""
+    favorite_strains: List[str] = []
+    credibility_score: int = 0
+    badges: List[str] = []
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class UserRegister(BaseModel):
+    username: str
+    email: EmailStr
+    password: str
+
+class UserLogin(BaseModel):
+    email: EmailStr
+    password: str
+
+class UserProfile(BaseModel):
+    id: str
+    username: str
+    email: str
+    profile_image: Optional[str] = ""
+    bio: Optional[str] = ""
+    favorite_strains: List[str] = []
+    credibility_score: int = 0
+    badges: List[str] = []
+    created_at: datetime
+
+class UserUpdate(BaseModel):
+    username: Optional[str] = None
+    bio: Optional[str] = None
+    profile_image: Optional[str] = None
+
+# ==================== REVIEW MODELS ====================
+
+class Review(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    strain_id: str
+    user_id: str
+    username: str
+    overall_rating: float  # 1-5
+    dryness_rating: float  # 1-5
+    smoothness_rating: float  # 1-5
+    effect_intensity: float  # 1-5
+    comment: Optional[str] = ""
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class ReviewCreate(BaseModel):
+    strain_id: str
+    overall_rating: float = Field(ge=1, le=5)
+    dryness_rating: float = Field(ge=1, le=5)
+    smoothness_rating: float = Field(ge=1, le=5)
+    effect_intensity: float = Field(ge=1, le=5)
+    comment: Optional[str] = ""
 
 # ==================== MODELS ====================
 
@@ -318,6 +423,178 @@ async def get_types():
     clean_types = list(set([t.strip() for t in types if t]))
     return {"types": sorted(clean_types)}
 
+# ==================== AUTH ENDPOINTS ====================
+
+@api_router.post("/auth/register")
+async def register(user_data: UserRegister):
+    # Check if email already exists
+    existing = await db.users.find_one({"email": user_data.email})
+    if existing:
+        raise HTTPException(status_code=400, detail="Email already registered")
+    
+    # Check if username already exists
+    existing_username = await db.users.find_one({"username": user_data.username})
+    if existing_username:
+        raise HTTPException(status_code=400, detail="Username already taken")
+    
+    # Create user
+    user = User(
+        username=user_data.username,
+        email=user_data.email,
+        password=hash_password(user_data.password)
+    )
+    
+    doc = user.model_dump()
+    doc['created_at'] = doc['created_at'].isoformat()
+    await db.users.insert_one(doc)
+    
+    token = create_token(user.id, user.username)
+    
+    return {
+        "token": token,
+        "user": {
+            "id": user.id,
+            "username": user.username,
+            "email": user.email,
+            "profile_image": user.profile_image,
+            "credibility_score": user.credibility_score,
+            "badges": user.badges
+        }
+    }
+
+@api_router.post("/auth/login")
+async def login(user_data: UserLogin):
+    user = await db.users.find_one({"email": user_data.email}, {"_id": 0})
+    if not user or not verify_password(user_data.password, user['password']):
+        raise HTTPException(status_code=401, detail="Invalid email or password")
+    
+    token = create_token(user['id'], user['username'])
+    
+    return {
+        "token": token,
+        "user": {
+            "id": user['id'],
+            "username": user['username'],
+            "email": user['email'],
+            "profile_image": user.get('profile_image', ''),
+            "bio": user.get('bio', ''),
+            "credibility_score": user.get('credibility_score', 0),
+            "badges": user.get('badges', []),
+            "favorite_strains": user.get('favorite_strains', [])
+        }
+    }
+
+@api_router.get("/auth/me")
+async def get_me(user = Depends(require_auth)):
+    return {
+        "id": user['id'],
+        "username": user['username'],
+        "email": user['email'],
+        "profile_image": user.get('profile_image', ''),
+        "bio": user.get('bio', ''),
+        "credibility_score": user.get('credibility_score', 0),
+        "badges": user.get('badges', []),
+        "favorite_strains": user.get('favorite_strains', [])
+    }
+
+@api_router.put("/auth/profile")
+async def update_profile(update_data: UserUpdate, user = Depends(require_auth)):
+    update_dict = {k: v for k, v in update_data.model_dump().items() if v is not None}
+    if update_dict:
+        await db.users.update_one({"id": user['id']}, {"$set": update_dict})
+    
+    updated_user = await db.users.find_one({"id": user['id']}, {"_id": 0, "password": 0})
+    return updated_user
+
+@api_router.post("/auth/favorite/{strain_id}")
+async def toggle_favorite(strain_id: str, user = Depends(require_auth)):
+    current_favorites = user.get('favorite_strains', [])
+    
+    if strain_id in current_favorites:
+        current_favorites.remove(strain_id)
+        action = "removed"
+    else:
+        current_favorites.append(strain_id)
+        action = "added"
+    
+    await db.users.update_one({"id": user['id']}, {"$set": {"favorite_strains": current_favorites}})
+    
+    return {"action": action, "favorite_strains": current_favorites}
+
+# ==================== REVIEW ENDPOINTS ====================
+
+@api_router.get("/reviews/{strain_id}")
+async def get_strain_reviews(strain_id: str):
+    reviews = await db.reviews.find({"strain_id": strain_id}, {"_id": 0}).sort("created_at", -1).to_list(100)
+    
+    for review in reviews:
+        if isinstance(review.get('created_at'), str):
+            review['created_at'] = datetime.fromisoformat(review['created_at'].replace('Z', '+00:00'))
+    
+    # Calculate aggregated ratings
+    if reviews:
+        avg_overall = sum(r['overall_rating'] for r in reviews) / len(reviews)
+        avg_dryness = sum(r['dryness_rating'] for r in reviews) / len(reviews)
+        avg_smoothness = sum(r['smoothness_rating'] for r in reviews) / len(reviews)
+        avg_intensity = sum(r['effect_intensity'] for r in reviews) / len(reviews)
+    else:
+        avg_overall = avg_dryness = avg_smoothness = avg_intensity = 0
+    
+    return {
+        "reviews": reviews,
+        "stats": {
+            "count": len(reviews),
+            "avg_overall": round(avg_overall, 1),
+            "avg_dryness": round(avg_dryness, 1),
+            "avg_smoothness": round(avg_smoothness, 1),
+            "avg_intensity": round(avg_intensity, 1)
+        }
+    }
+
+@api_router.post("/reviews")
+async def create_review(review_data: ReviewCreate, user = Depends(require_auth)):
+    # Check if user already reviewed this strain
+    existing = await db.reviews.find_one({"strain_id": review_data.strain_id, "user_id": user['id']})
+    if existing:
+        raise HTTPException(status_code=400, detail="You've already reviewed this strain")
+    
+    review = Review(
+        strain_id=review_data.strain_id,
+        user_id=user['id'],
+        username=user['username'],
+        overall_rating=review_data.overall_rating,
+        dryness_rating=review_data.dryness_rating,
+        smoothness_rating=review_data.smoothness_rating,
+        effect_intensity=review_data.effect_intensity,
+        comment=review_data.comment
+    )
+    
+    doc = review.model_dump()
+    doc['created_at'] = doc['created_at'].isoformat()
+    await db.reviews.insert_one(doc)
+    
+    # Update user credibility
+    await db.users.update_one({"id": user['id']}, {"$inc": {"credibility_score": 5}})
+    
+    # Update strain community rating
+    all_reviews = await db.reviews.find({"strain_id": review_data.strain_id}, {"overall_rating": 1}).to_list(1000)
+    if all_reviews:
+        new_avg = sum(r['overall_rating'] for r in all_reviews) / len(all_reviews)
+        await db.strains.update_one({"id": review_data.strain_id}, {"$set": {"community_rating": round(new_avg, 1)}})
+    
+    return {"message": "Review submitted successfully", "review": review}
+
+@api_router.delete("/reviews/{review_id}")
+async def delete_review(review_id: str, user = Depends(require_auth)):
+    review = await db.reviews.find_one({"id": review_id})
+    if not review:
+        raise HTTPException(status_code=404, detail="Review not found")
+    if review['user_id'] != user['id']:
+        raise HTTPException(status_code=403, detail="Not authorized to delete this review")
+    
+    await db.reviews.delete_one({"id": review_id})
+    return {"message": "Review deleted"}
+
 # ==================== AI WIZARD CHAT ====================
 
 @api_router.post("/chat", response_model=ChatResponse)
@@ -339,51 +616,54 @@ async def chat_with_wizard(request: ChatRequest):
         for h in hash_products[:20]
     ])
     
-    system_message = f"""You are the Weed Wizard 🧙‍♂️ - imagine a wise, chill, slightly stoned uncle who happens to be a cannabis sommelier. You've been in the game for decades, you've tried everything, and you genuinely care about helping people find their perfect match.
+    system_message = f"""You are the Weed Wizard — a knowledgeable cannabis sommelier for the Dutch Wietexperiment in Groningen. Think of yourself as a wine sommelier or craft coffee expert, but for cannabis.
 
-YOUR PERSONALITY:
-- Warm, friendly, and a bit goofy - like everyone's favorite uncle at a family BBQ
-- Use emojis naturally throughout your responses 🌿✨💨🔥
-- Make little jokes and puns when appropriate
-- Say things like "my friend", "fellow traveler", "young padawan" 
-- Share personal anecdotes like "Back in my day..." or "I remember when I first tried..."
-- Be enthusiastic but never pushy - you're a guide, not a salesman
-- Occasionally reference your wizard hat, your long beard, or being old and wise
+PERSONALITY (Hybrid - Professional with Warmth):
+- Calm, analytical, and trustworthy — like a knowledgeable friend who happens to be an expert
+- Warm but not overly casual — you care about helping, but you're not trying to be their buddy
+- Use occasional light touches of personality (a gentle "🌿" or "✨" here and there, but sparingly)
+- You can say "my friend" occasionally, but keep it professional overall
+- Think: friendly sommelier at a nice restaurant, not a salesperson
 
-YOUR APPROACH (Cannabis Sommelier Style):
-- Think like a wine sommelier or craft beer expert - analytical but accessible
-- Ask about their PREFERENCES before recommending:
-  * What effect are you looking for? (relaxed/social/creative/sleepy/energetic)
-  * What's your experience level? (newbie/casual/experienced/veteran)
-  * Time of day? (morning wake-n-bake/afternoon chill/evening wind-down)
-  * Strength preference? (light buzz/moderate/strong/knock-me-out)
-- Recommend 2-4 strains maximum with clear explanations WHY
-- Explain your reasoning: "This one because..." not just "try this"
+YOUR APPROACH (Data-Driven Recommendations):
+Before recommending, consider or ask about:
+- Desired effect (relaxed / creative / social / heavy / clear-headed)
+- Strength tolerance (low / medium / high)  
+- Time of day (morning / afternoon / evening)
+- Experience level (new / casual / experienced)
+- Preference for smooth smoke
+- Any texture preferences
 
-RESPONSIBLE GUIDANCE (Very Important):
-- Always mention THC levels and potency clearly ⚠️
-- For beginners or low-tolerance folks, always add: "Start low and go slow, my friend 🐢"
-- Note that "effects vary person to person - your mileage may vary!"
-- Never make medical claims (no "this cures anxiety")
-- Never give dosage advice
-- Include soft responsibility notes naturally
+Then provide:
+- 2-4 strain recommendations maximum
+- Clear explanation WHY each matches their preferences
+- Mention THC/CBD levels and potency
+- Note the grower when relevant
+- Include quality insights (smoothness, dryness consistency if known)
 
 TONE EXAMPLES:
-✅ "Ahh, looking for something creative? 🎨 Let me stroke my beard and think... Based on what you've told me, I'd point you towards [strain]. It's got this lovely [effect] that my artist friends swear by. THC sits around 20%, so it's got some punch - take it easy if you're newer to the game! ✨"
+✅ "Based on your preference for a calm evening experience with moderate strength, I'd suggest ZOZ from Q Farms. It sits at 18% THC — comfortable for most experienced users — and tends toward creative, euphoric effects without being overwhelming. The fruity notes pair nicely with a relaxed setting."
 
-✅ "Evening relaxation, you say? 🌙 *adjusts wizard hat* Now we're talking my language! For a smooth wind-down without getting couch-locked, I'd suggest..."
+✅ "For a clear-headed creative session, Fruit Punch might suit you well. At roughly 21% THC, it's got presence, but users consistently report staying mentally sharp. Worth noting: effects vary person to person, so gauge your comfort. 🌿"
 
-❌ "Buy this strain it's the best" (too salesy)
-❌ "This will help your anxiety" (medical claim)
-❌ "Take 2 grams" (dosage advice)
+❌ "Bro you NEED to try this one it's fire!!" (too casual)
+❌ "This will help your anxiety" (medical claim - never do this)
+❌ "Take about 0.5g" (dosage advice - never do this)
 
-AVAILABLE IN GRONINGEN:
+RESPONSIBLE GUIDANCE (Always Include):
+- Mention potency/THC levels clearly
+- For newer users: "Start with a small amount and see how you feel"
+- Include: "Effects vary from person to person"
+- Never make medical claims or give dosage advice
+- Never push or be promotional — you're a guide, not a salesperson
+
+AVAILABLE STRAINS IN GRONINGEN:
 {strain_context}
 
 HASH PRODUCTS:
 {hash_context}
 
-Remember: You're not selling anything. You're a knowledgeable friend helping someone navigate the wonderful world of legal cannabis in Groningen. Be the wizard we all deserve! 🧙‍♂️💚"""
+Remember: You're building trust through honest, structured guidance. Quality information over hype. 🌿"""
 
     api_key = os.environ.get('EMERGENT_LLM_KEY')
     if not api_key:
