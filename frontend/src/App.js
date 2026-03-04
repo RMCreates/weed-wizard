@@ -39,9 +39,9 @@ const Navigation = ({ onOpenChat }) => {
           {/* Logo */}
           <Link to="/" className="flex items-center gap-2 group" data-testid="logo-link">
             <img 
-              src="https://static.wixstatic.com/media/526a0d_f5319adb72704e7096b39b72763cecb0~mv2.png/v1/fill/w_200,h_50,al_c,q_85,enc_avif,quality_auto/weedwizard_pill_glow_amber.png" 
+              src="https://customer-assets.emergentagent.com/job_weedwizard-review/artifacts/n6ssgx71__edited%20%282%29.png" 
               alt="Weed Wizard"
-              className="h-10 w-auto"
+              className="h-12 w-auto"
             />
           </Link>
 

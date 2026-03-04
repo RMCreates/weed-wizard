@@ -268,9 +268,9 @@ export const HomePage = ({ onOpenChat }) => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
             <img 
-              src="https://static.wixstatic.com/media/526a0d_f5319adb72704e7096b39b72763cecb0~mv2.png/v1/fill/w_200,h_50,al_c,q_85,enc_avif,quality_auto/weedwizard_pill_glow_amber.png" 
+              src="https://customer-assets.emergentagent.com/job_weedwizard-review/artifacts/n6ssgx71__edited%20%282%29.png" 
               alt="Weed Wizard"
-              className="h-8 w-auto"
+              className="h-16 w-auto"
             />
             <p className="font-manrope text-sm text-neutral-500">
               Your guide to the Dutch Wietexperiment in Groningen
